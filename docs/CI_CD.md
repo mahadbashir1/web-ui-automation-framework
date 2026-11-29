@@ -75,6 +75,11 @@ git checkout main && git pull
 git tag v1.1.0 && git push origin v1.1.0
 ```
 
+The tag can also be created from the browser: **Releases → Draft a new release → Choose a tag →
+`v1.1.0` (create on publish), target `main` → Generate release notes → Publish**. Publishing creates
+the tag, the workflow runs the release gate and attaches the package and the Allure report to that
+existing release instead of creating a second one.
+
 ## 5. `pr-labeler.yml` and Dependabot
 
 * The labeler adds `area: …` / `type: …` labels from the changed paths (`.github/labeler.yml`), so
