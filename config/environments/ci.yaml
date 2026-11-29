@@ -1,0 +1,11 @@
+# GitHub Actions: every data source is provisioned as a service container,
+# so a missing source is a real failure rather than a skip.
+app:
+  start_local_app: true
+
+reporting:
+  screenshot_policy: "end_of_scenario"
+
+data:
+  require_all_sources: true
+  # database_url and redis_url are injected by the workflow via DB_URL / REDIS_URL

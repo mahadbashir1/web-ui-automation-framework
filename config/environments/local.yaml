@@ -1,0 +1,6 @@
+# Local developer machine: start the bundled demo app automatically.
+app:
+  start_local_app: true
+
+reporting:
+  screenshot_policy: "on_failure"
