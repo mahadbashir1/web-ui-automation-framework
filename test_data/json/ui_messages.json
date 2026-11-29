@@ -1,0 +1,8 @@
+{
+  "logout":           {"text": "You have been logged out."},
+  "empty_cart":       {"text": "Your cart is empty."},
+  "no_results":       {"text": "No products match your search."},
+  "order_confirmed":  {"text": "Thank you for your order!"},
+  "newsletter":       {"text": "You are now subscribed to our newsletter."},
+  "contact_received": {"text": "Your message has been received."}
+}
