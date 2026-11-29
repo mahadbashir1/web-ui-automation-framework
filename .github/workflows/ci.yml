@@ -1,0 +1,265 @@
+# Main pipeline.
+#  - pull_request : every PR into develop/main is linted and fully tested before it can merge
+#  - push         : merging a branch into develop/main creates a push, so the full suite
+#                   runs again on the merged code ("run tests every time a branch is merged")
+#  - schedule     : nightly regression on Chromium/Firefox/WebKit (Linux). The Windows/macOS/mobile
+#                   smoke job is skipped at night: private repos bill those runners at 2x/10x minutes
+#  - workflow_dispatch : manual run with an optional tag expression
+name: CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+  schedule:
+    - cron: "0 21 * * *" # 02:00 Pakistan time
+  workflow_dispatch:
+    inputs:
+      markers:
+        description: "pytest -m expression (e.g. 'smoke', 'checkout and not redis'). Empty = everything."
+        required: false
+        default: ""
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+  FORCE_COLOR: "1"
+
+jobs:
+  lint:
+    name: Lint & static checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Ruff lint
+        run: ruff check . --output-format=github
+
+      - name: Ruff format check
+        run: ruff format --check .
+
+      - name: Validate GitHub workflow files
+        run: actionlint
+
+      - name: Collect scenarios (feature files + step bindings load)
+        run: pytest --collect-only -q -p no:cacheprovider
+
+  ui-tests:
+    name: UI tests (${{ matrix.browser }})
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: qa
+          POSTGRES_PASSWORD: qa
+          POSTGRES_DB: qa_test_data
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U qa -d qa_test_data"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_ENV: ci
+      DB_URL: postgresql+psycopg://qa:qa@localhost:5432/qa_test_data
+      REDIS_URL: redis://localhost:6379/0
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ hashFiles('requirements.txt') }}
+
+      - name: Install ${{ matrix.browser }}
+        run: python -m playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Seed PostgreSQL and Redis
+        run: python scripts/seed_test_data.py
+
+      - name: Run BDD scenarios
+        run: >-
+          pytest
+          --browser ${{ matrix.browser }}
+          -n auto --dist loadfile
+          --reruns 1 --reruns-delay 2
+          -m "${{ github.event.inputs.markers || 'not wip' }}"
+
+      - name: Job summary
+        if: always()
+        run: python scripts/junit_summary.py reports/junit.xml "UI tests (${{ matrix.browser }})" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Allure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-${{ matrix.browser }}
+          path: reports/allure-results
+          retention-days: 14
+
+      - name: Upload Playwright traces & failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces-${{ matrix.browser }}
+          path: reports/playwright
+          retention-days: 7
+
+  cross-platform:
+    name: Smoke (${{ matrix.name }})
+    needs: lint
+    if: github.event_name != 'schedule'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows-chromium
+            os: windows-latest
+            args: --browser chromium
+          - name: macos-webkit
+            os: macos-latest
+            args: --browser webkit
+          - name: mobile-pixel-7
+            os: ubuntu-latest
+            args: --browser chromium --device "Pixel 7"
+          - name: mobile-iphone-13
+            os: ubuntu-latest
+            args: --browser webkit --device "iPhone 13"
+    env:
+      TEST_ENV: local # SQLite database; Redis scenarios are skipped on these runners
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install browsers
+        run: python -m playwright install --with-deps chromium webkit
+
+      - name: Run smoke scenarios
+        run: pytest ${{ matrix.args }} -m "smoke and not redis" --reruns 1
+
+      - name: Job summary
+        if: always()
+        run: python scripts/junit_summary.py reports/junit.xml "Smoke (${{ matrix.name }})" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Allure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-${{ matrix.name }}
+          path: reports/allure-results
+          retention-days: 14
+
+  allure-report:
+    name: Allure report
+    needs: [ui-tests, cross-platform]
+    if: ${{ always() && (needs.ui-tests.result == 'success' || needs.ui-tests.result == 'failure') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # needed to publish to the gh-pages branch
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all Allure results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: allure-results-*
+          path: allure-results
+          merge-multiple: true
+
+      - name: Restore report history (trend graphs)
+        if: ${{ vars.PUBLISH_REPORT == 'true' }}
+        continue-on-error: true
+        run: |
+          git fetch origin gh-pages --depth=1
+          git worktree add gh-pages-history origin/gh-pages
+          cp -r gh-pages-history/history allure-results/history
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Generate report
+        run: |
+          npm install --global allure-commandline@2
+          allure generate allure-results --clean -o allure-report
+          allure generate allure-results --clean --single-file -o allure-single-file
+
+      - name: Upload Allure report
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: |
+            allure-report
+            allure-single-file
+          retention-days: 30
+
+      - name: Publish to GitHub Pages
+        if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PUBLISH_REPORT == 'true' }}
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: allure-report
+
+      - name: Summary
+        run: |
+          {
+            echo "### Allure report"
+            echo "Download the **allure-report** artifact from this run and open \`allure-single-file/index.html\`."
+            if [ "${{ vars.PUBLISH_REPORT }}" = "true" ]; then
+              echo "Latest report from main: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
