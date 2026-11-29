@@ -13,4 +13,5 @@ pytest_plugins = [
     "tests.step_defs.common_steps",
     "tests.step_defs.login_steps",
     "tests.step_defs.search_steps",
+    "tests.step_defs.cart_steps",
 ]
