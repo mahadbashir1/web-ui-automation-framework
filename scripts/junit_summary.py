@@ -47,4 +47,6 @@ def summarise(path: Path, title: str) -> str:
 if __name__ == "__main__":
     report = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("reports/junit.xml")
     heading = sys.argv[2] if len(sys.argv) > 2 else "Test results"
+    # GITHUB_STEP_SUMMARY is UTF-8; Windows runners default stdout to cp1252, which cannot encode emoji
+    sys.stdout.reconfigure(encoding="utf-8")
     sys.stdout.write(summarise(report, heading))
