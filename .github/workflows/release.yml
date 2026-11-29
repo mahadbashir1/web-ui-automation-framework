@@ -37,7 +37,7 @@ jobs:
       DB_URL: postgresql+psycopg://qa:qa@localhost:5432/qa_test_data
       REDIS_URL: redis://localhost:6379/0
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-python@v5
         with:
