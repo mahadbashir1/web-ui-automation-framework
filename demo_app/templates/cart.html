@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Your cart{% endblock %}
+{% block content %}
+<section data-testid="cart-page">
+  <h1>Your cart</h1>
+  {% if lines %}
+  <table class="table" data-testid="cart-table">
+    <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Total</th><th></th></tr></thead>
+    <tbody>
+    {% for line in lines %}
+      <tr data-testid="cart-item" data-product-id="{{ line.product.id }}">
+        <td data-testid="cart-item-name">{{ line.product.name }}</td>
+        <td data-testid="cart-item-price">{{ line.product.price|money }}</td>
+        <td data-testid="cart-item-quantity">{{ line.quantity }}</td>
+        <td data-testid="cart-item-total">{{ line.line_total|money }}</td>
+        <td>
+          <form method="post" action="{{ url_for('remove_from_cart', product_id=line.product.id) }}">
+            <button type="submit" class="btn link" data-testid="remove-item-button">Remove</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <dl class="totals" data-testid="cart-totals">
+    <dt>Subtotal</dt><dd data-testid="cart-subtotal">{{ totals.subtotal|money }}</dd>
+    {% if totals.discount %}<dt>Premium discount (10%)</dt><dd data-testid="cart-discount">-{{ totals.discount|money }}</dd>{% endif %}
+    <dt>Shipping</dt><dd data-testid="cart-shipping">{{ 'FREE' if totals.shipping == 0 else totals.shipping|money }}</dd>
+    <dt>Total</dt><dd class="grand" data-testid="cart-total">{{ totals.total|money }}</dd>
+  </dl>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('products_list') }}" data-testid="continue-shopping-button">Continue shopping</a>
+    <a class="btn primary" href="{{ url_for('checkout') }}" data-testid="checkout-button">Checkout</a>
+  </div>
+  {% else %}
+  <div class="empty" data-testid="empty-cart">Your cart is empty.</div>
+  <a class="btn" href="{{ url_for('products_list') }}" data-testid="continue-shopping-button">Continue shopping</a>
+  {% endif %}
+</section>
+{% endblock %}
