@@ -1,0 +1,44 @@
+name: Bug report
+description: A test, the framework or the demo app does not behave as expected
+title: "[Bug]: "
+labels: ["type: bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Framework core, Page objects, Test data, Reporting, Feature / steps, CI workflow, Demo app]
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include the failing scenario name and the error message.
+      placeholder: "Scenario 'Complete an order paying by credit card' fails with TimeoutError on ..."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce
+      value: |
+        1. Command: `pytest -m ... --browser ...`
+        2.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "OS, browser, TEST_ENV, data source"
+  - type: input
+    id: run-link
+    attributes:
+      label: Link to the GitHub Actions run / Allure report (if any)
+  - type: checkboxes
+    id: flaky
+    attributes:
+      label: Flakiness
+      options:
+        - label: The failure is intermittent (passes on re-run)

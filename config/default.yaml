@@ -1,0 +1,45 @@
+# Default framework configuration.
+# Values here are overridden by config/environments/<env>.yaml and then by
+# environment variables (see framework/config/settings.py for the full list).
+
+project_name: "QA Shop - Web UI Automation"
+
+app:
+  # Base URL of the application under test. Ignored when start_local_app is true
+  # (the framework then starts the bundled demo app and uses its URL).
+  base_url: "http://127.0.0.1:5000"
+  start_local_app: true
+  host: "127.0.0.1"
+  port: 0              # 0 = pick a free port (required for parallel workers)
+
+browser:
+  viewport: { width: 1366, height: 768 }
+  locale: "en-US"
+  timezone_id: "Asia/Karachi"
+  default_timeout_ms: 10000      # actions (click, fill, ...)
+  navigation_timeout_ms: 20000   # page.goto / navigation waits
+  expect_timeout_ms: 7000        # Playwright expect() assertions
+
+reporting:
+  # on_failure | every_step | end_of_scenario | never
+  screenshot_policy: "on_failure"
+  attach_page_source_on_failure: true
+  attach_console_logs: true
+
+logging:
+  level: "INFO"
+  file: "reports/logs/test-run.log"
+
+data:
+  default_source: "excel"        # excel | database | redis | json | csv
+  auto_seed: true                # seed database/redis before the session starts
+  require_all_sources: false     # true = fail (not skip) when Redis is unreachable
+  excel_path: "test_data/excel/test_data.xlsx"
+  database_url: "sqlite:///test_data/database/test_data.db"
+  database_schema: "test_data/database/schema.sql"
+  database_seed: "test_data/database/seed.sql"
+  redis_url: "redis://localhost:6379/0"
+  redis_prefix: "qa"
+  redis_seed: "test_data/redis/seed.json"
+  json_dir: "test_data/json"
+  csv_dir: "test_data/csv"

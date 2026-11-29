@@ -1,0 +1,43 @@
+name: New test scenario
+description: Request automation of a new scenario or data set
+title: "[Test]: "
+labels: ["type: test-case"]
+body:
+  - type: input
+    id: feature
+    attributes:
+      label: Feature file
+      placeholder: "tests/features/checkout.feature"
+    validations:
+      required: true
+  - type: textarea
+    id: gherkin
+    attributes:
+      label: Scenario (Gherkin)
+      render: gherkin
+      value: |
+        Scenario: ...
+          Given ...
+          When ...
+          Then ...
+    validations:
+      required: true
+  - type: dropdown
+    id: data
+    attributes:
+      label: Test data source
+      multiple: true
+      options: [Inline Examples table, Excel, Database, Redis, JSON, CSV]
+  - type: input
+    id: tags
+    attributes:
+      label: Tags
+      placeholder: "@regression @checkout @severity_normal"
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ] Feature + steps added
+        - [ ] Runs green locally on chromium
+        - [ ] Green in CI on all browsers

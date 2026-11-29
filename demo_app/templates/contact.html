@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Contact us{% endblock %}
+{% macro field_error(name) -%}
+  {% if errors.get(name) %}<span class="field-error" data-testid="error-{{ name }}">{{ errors[name] }}</span>{% endif %}
+{%- endmacro %}
+{% block content %}
+<section class="card narrow" data-testid="contact-page">
+  <h1>Contact us</h1>
+  {% if reference %}
+    <div class="alert success" role="status" data-testid="contact-success">
+      Thanks, {{ form.name }}! Your message has been received. Reference: <strong data-testid="contact-reference">{{ reference }}</strong>
+      {% if form.newsletter %}<br><span data-testid="newsletter-confirmation">You are now subscribed to our newsletter.</span>{% endif %}
+    </div>
+  {% else %}
+  <form method="post" novalidate class="form" data-testid="contact-form">
+    <label for="name">Full name</label>
+    <input id="name" name="name" value="{{ form.name }}" data-testid="contact-name-input">
+    {{ field_error('name') }}
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" value="{{ form.email }}" data-testid="contact-email-input">
+    {{ field_error('email') }}
+    <label for="subject">Subject</label>
+    <select id="subject" name="subject" data-testid="contact-subject-select">
+      <option value="">Choose a subject</option>
+      {% for s in subjects %}<option value="{{ s }}" {% if s == form.subject %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+    {{ field_error('subject') }}
+    <label for="message">Message</label>
+    <textarea id="message" name="message" rows="5" data-testid="contact-message-input">{{ form.message }}</textarea>
+    {{ field_error('message') }}
+    <label class="checkbox"><input type="checkbox" name="newsletter" value="yes" {% if form.newsletter %}checked{% endif %} data-testid="newsletter-checkbox"> Subscribe to the newsletter</label>
+    <button type="submit" class="btn primary" data-testid="contact-submit-button">Send message</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

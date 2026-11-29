@@ -1,0 +1,15 @@
+{
+  "users": [
+    {"key": "standard", "username": "standard_user",   "password": "Secret@123",  "display_name": "Standard User",    "tier": "standard"},
+    {"key": "premium",  "username": "premium_user",    "password": "Premium@456", "display_name": "Premium Customer", "tier": "premium"},
+    {"key": "locked",   "username": "locked_out_user", "password": "Secret@123",  "display_name": "Locked User",      "tier": "standard"}
+  ],
+  "contact_messages": [
+    {"key": "general",  "name": "Sara Ali",     "email": "sara.ali@example.com",   "subject": "General enquiry", "message": "Do you ship your products to Karachi and Lahore?", "newsletter": "true"},
+    {"key": "support",  "name": "David Miller", "email": "david.m@example.com",    "subject": "Order support",   "message": "My order arrived with a damaged mug, please help.", "newsletter": "false"},
+    {"key": "feedback", "name": "Hina Raza",    "email": "${unique_email}",        "subject": "Feedback",        "message": "The new checkout page is much faster. Great work!", "newsletter": "true"}
+  ],
+  "checkout_customers": [
+    {"key": "card_customer", "first_name": "Omar", "last_name": "Farooq", "email": "omar.farooq@example.com", "address": "7 Clifton Block 5", "city": "Karachi", "postal_code": "75600", "country": "Pakistan", "payment_method": "card", "card_number": "4000056655665556"}
+  ]
+}

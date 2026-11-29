@@ -1,0 +1,5 @@
+[
+  {"username": "standard_user", "password": "Secret@123", "display_name": "Standard User", "status": "active", "tier": "standard"},
+  {"username": "premium_user", "password": "Premium@456", "display_name": "Premium Customer", "status": "active", "tier": "premium"},
+  {"username": "locked_out_user", "password": "Secret@123", "display_name": "Locked User", "status": "locked", "tier": "standard"}
+]

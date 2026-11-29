@@ -1,0 +1,18 @@
+# Code owners are requested for review automatically on pull requests.
+# Every pull request needs an approving review from the other member (see docs/GITHUB_GUIDE.md).
+
+*                         @mahadbashir1
+
+# Muhammad Mahad Bashir (23F-3011) - framework core, test data, CI
+/framework/config/        @mahadbashir1
+/framework/core/          @mahadbashir1
+/framework/data/          @mahadbashir1
+/test_data/               @mahadbashir1
+/demo_app/                @mahadbashir1
+/.github/workflows/       @mahadbashir1
+
+# Abdul Wahab (23F-3043) - page objects, features, reporting, docs
+/framework/pages/         @mahadbashir1
+/framework/fixtures/reporting.py @mahadbashir1
+/tests/                   @mahadbashir1
+/docs/                    @mahadbashir1

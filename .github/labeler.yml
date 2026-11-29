@@ -1,0 +1,31 @@
+"area: framework":
+  - changed-files:
+      - any-glob-to-any-file: ["framework/config/**", "framework/core/**", "framework/fixtures/**", "framework/utils/**", "conftest.py", "pytest.ini", "config/**"]
+
+"area: pages":
+  - changed-files:
+      - any-glob-to-any-file: ["framework/pages/**"]
+
+"area: data":
+  - changed-files:
+      - any-glob-to-any-file: ["framework/data/**", "test_data/**", "scripts/seed_test_data.py", "scripts/generate_excel_data.py"]
+
+"area: reporting":
+  - changed-files:
+      - any-glob-to-any-file: ["framework/fixtures/reporting.py", "framework/utils/reporting.py", "scripts/junit_summary.py"]
+
+"area: features":
+  - changed-files:
+      - any-glob-to-any-file: ["tests/**"]
+
+"area: demo-app":
+  - changed-files:
+      - any-glob-to-any-file: ["demo_app/**"]
+
+"type: ci":
+  - changed-files:
+      - any-glob-to-any-file: [".github/workflows/**"]
+
+"type: documentation":
+  - changed-files:
+      - any-glob-to-any-file: ["docs/**", "*.md"]

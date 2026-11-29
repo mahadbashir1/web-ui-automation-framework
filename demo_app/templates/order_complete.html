@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Order confirmed{% endblock %}
+{% block content %}
+<section class="card narrow center" data-testid="order-complete-page">
+  <h1 data-testid="order-confirmation-heading">Thank you for your order!</h1>
+  <p>Your order number is <strong data-testid="order-number">{{ order.id }}</strong>.</p>
+  <p>A confirmation email has been sent to <span data-testid="order-email">{{ order.email }}</span>.</p>
+  <p>Order total: <strong data-testid="order-total">{{ order.totals.total|money }}</strong></p>
+  <p>Payment method: <span data-testid="order-payment">{{ 'Credit card' if order.payment_method == 'card' else 'Cash on delivery' }}</span></p>
+  <a class="btn primary" href="{{ url_for('products_list') }}" data-testid="back-home-button">Back to products</a>
+</section>
+{% endblock %}

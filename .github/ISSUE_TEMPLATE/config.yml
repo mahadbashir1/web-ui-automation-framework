@@ -1,0 +1,2 @@
+# Force contributors to use one of the structured templates (bug, test scenario, improvement).
+blank_issues_enabled: false
