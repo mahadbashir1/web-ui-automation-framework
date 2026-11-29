@@ -1,0 +1,12 @@
+# Example of pointing the same suite at an already-deployed instance of the
+# application (e.g. a staging server). Run with:  pytest --env staging
+app:
+  start_local_app: false
+  base_url: "https://staging.qa-shop.example.com"
+
+browser:
+  default_timeout_ms: 15000
+  navigation_timeout_ms: 30000
+
+reporting:
+  screenshot_policy: "end_of_scenario"
