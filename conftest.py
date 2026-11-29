@@ -9,6 +9,7 @@ pytest_plugins = [
     # framework plugins
     "framework.fixtures.core",
     "framework.fixtures.data",
+    "framework.fixtures.reporting",
     # step definitions (shared by all feature files)
     "tests.step_defs.common_steps",
     "tests.step_defs.login_steps",
