@@ -1,0 +1,20 @@
+[
+  {"name": "type: bug",           "color": "d73a4a", "description": "Something is not working"},
+  {"name": "type: feature",       "color": "0e8a16", "description": "New framework capability"},
+  {"name": "type: test-case",     "color": "1d76db", "description": "New or changed automated test scenario"},
+  {"name": "type: documentation", "color": "0075ca", "description": "Documentation only"},
+  {"name": "type: ci",            "color": "5319e7", "description": "GitHub Actions / pipeline changes"},
+  {"name": "type: refactor",      "color": "c5def5", "description": "Code change without behaviour change"},
+  {"name": "type: flaky",         "color": "fbca04", "description": "Test passes and fails intermittently"},
+  {"name": "area: framework",     "color": "bfdadc", "description": "framework/ core, config, fixtures"},
+  {"name": "area: pages",         "color": "bfdadc", "description": "Page objects and components"},
+  {"name": "area: data",          "color": "bfdadc", "description": "Test-data providers and files"},
+  {"name": "area: reporting",     "color": "bfdadc", "description": "Allure / CI reporting"},
+  {"name": "area: features",      "color": "bfdadc", "description": "Gherkin features and step definitions"},
+  {"name": "area: demo-app",      "color": "bfdadc", "description": "The QA Shop system under test"},
+  {"name": "priority: high",      "color": "b60205", "description": "Blocks the team or a release"},
+  {"name": "priority: medium",    "color": "e99695", "description": "Should be done this sprint"},
+  {"name": "priority: low",       "color": "f9d0c4", "description": "Nice to have"},
+  {"name": "automerge",           "color": "006b75", "description": "Merge automatically once all required checks pass"},
+  {"name": "dependencies",        "color": "0366d6", "description": "Dependency updates (Dependabot)"}
+]

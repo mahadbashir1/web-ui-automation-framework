@@ -1,0 +1,68 @@
+{
+  "milestone": {
+    "title": "Phase 2 - Web UI Test Automation Framework",
+    "description": "Playwright + BDD framework with data sources, Allure reporting and CI."
+  },
+  "tasks": [
+    {
+      "title": "Set up repository, project scaffold and configuration loader",
+      "assignee": "member1",
+      "labels": ["type: feature", "area: framework", "priority: high"],
+      "body": "- Repository structure, requirements, pytest.ini, ruff\n- Layered YAML configuration (default -> environment -> env vars)\n- Central logging\n\n**Done when:** `pytest --collect-only` works and settings can be overridden with `TEST_ENV`/env vars."
+    },
+    {
+      "title": "Build the QA Shop demo application (system under test)",
+      "assignee": "member1",
+      "labels": ["type: feature", "area: demo-app", "priority: high"],
+      "body": "Flask app with login, product search/filter/sort, cart (AJAX), checkout form with validation and a contact form. Every interactive element gets a `data-testid`.\n\n**Done when:** the app runs with `python -m demo_app` and can be started from a pytest fixture on a random port."
+    },
+    {
+      "title": "Implement test-data providers (Excel, Database, Redis, JSON, CSV)",
+      "assignee": "member1",
+      "labels": ["type: feature", "area: data", "priority: high"],
+      "body": "- `DataProvider` interface + registry\n- Excel (openpyxl), Database (SQLAlchemy: SQLite + PostgreSQL), Redis, JSON, CSV\n- `TestDataManager` facade and dynamic placeholders (`${unique_email}`)\n- Seeding scripts for database and Redis\n\n**Done when:** the same record can be read from every source with one call."
+    },
+    {
+      "title": "Create GitHub Actions workflows (CI, cross-platform, report, release, auto-merge)",
+      "assignee": "member1",
+      "labels": ["type: ci", "priority: high"],
+      "body": "- Lint + tests on every pull request and after every merge into `develop`/`main`\n- Browser matrix (chromium, firefox, webkit) with PostgreSQL and Redis service containers\n- Smoke tests on Windows/macOS and mobile emulation\n- Merged Allure report artifact (+ optional GitHub Pages)\n- Auto-merge for PRs labelled `automerge`, release workflow for tags"
+    },
+    {
+      "title": "Implement Page Object Model (base page, components, pages)",
+      "assignee": "member2",
+      "labels": ["type: feature", "area: pages", "priority: high"],
+      "body": "`BasePage` with logging/Allure sub-steps, header + toast components, and pages for login, products, product details, cart, checkout, order confirmation and contact. `ShopApp` facade for steps."
+    },
+    {
+      "title": "Write login, search and data-source features with step definitions",
+      "assignee": "member2",
+      "labels": ["type: test-case", "area: features"],
+      "body": "Gherkin features including Scenario Outlines, multiple Examples blocks, tagged Examples per data source and an Excel-driven loop scenario."
+    },
+    {
+      "title": "Write cart, checkout and contact-form features with step definitions",
+      "assignee": "member2",
+      "labels": ["type: test-case", "area: features"],
+      "body": "End-to-end order flow, totals/discount/shipping rules, checkout validation driven from Excel, contact form driven from a data table and from Redis."
+    },
+    {
+      "title": "Integrate Allure reporting (screenshots, logs, labels, environment)",
+      "assignee": "member2",
+      "labels": ["type: feature", "area: reporting"],
+      "body": "- Screenshot policies (on_failure / every_step / end_of_scenario)\n- Failure screenshot + page source + URL on the failing step\n- Browser console log, scenario log\n- Severity/story/epic labels from tags, environment.properties, categories.json, executor.json"
+    },
+    {
+      "title": "Write documentation (setup, usage, architecture, GitHub workflow)",
+      "assignee": "member2",
+      "labels": ["type: documentation"],
+      "body": "README plus docs/ for architecture and design decisions, writing tests, data sources, reporting, CI/CD and the GitHub collaboration guide."
+    },
+    {
+      "title": "Peer review: cross-review each other's pull requests",
+      "assignee": "member1",
+      "labels": ["priority: medium"],
+      "body": "Every PR needs one approving review from the other member before merging into `develop`."
+    }
+  ]
+}
