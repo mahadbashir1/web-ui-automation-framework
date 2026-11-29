@@ -1,0 +1,40 @@
+[project]
+name = "web-ui-automation-framework"
+authors = [{ name = "Muhammad Mahad Bashir" }, { name = "Abdul Wahab" }]
+version = "1.0.0"
+description = "BDD web UI test automation framework built on Playwright, pytest-bdd and Allure"
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+include = ["framework*", "demo_app*"]
+
+[tool.setuptools.package-data]
+demo_app = ["templates/*.html", "static/*", "data/*.json"]
+
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["reports", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "BLE", "UP", "SIM", "PL", "RUF"]
+ignore = [
+    "PLR0913",  # step functions legitimately receive many fixtures
+    "PLR2004",  # magic numbers are fine in test assertions
+    "PLC0415",  # lazy imports are used on purpose (demo app only when needed)
+    "RUF012",   # mutable class attributes on page objects are intentional
+    "PLR0917",  # pytest hook signatures are defined by pytest, not by us
+]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/generate_excel_data.py" = ["E501"]  # wide data tables are easier to read unwrapped
+"tests/step_defs/*.py" = ["B018"]
+"demo_app/app.py" = ["PLR0912", "PLR0915"]  # Flask app factory with nested route functions
+
+[tool.ruff.lint.isort]
+known-first-party = ["framework", "demo_app", "tests"]

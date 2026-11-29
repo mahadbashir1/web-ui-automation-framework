@@ -1,0 +1,22 @@
+# Runtime dependencies (pinned for reproducible CI runs; Dependabot keeps them fresh)
+
+# Browser automation + test runner
+playwright==1.65.2
+pytest==9.2.0
+pytest-playwright==0.10.0
+pytest-xdist==3.8.0
+pytest-rerunfailures==16.7
+
+# BDD (Gherkin) + reporting
+pytest-bdd==9.0.1
+allure-pytest-bdd==2.16.2
+
+# Test-data sources
+openpyxl==3.1.5
+SQLAlchemy==2.1.9
+psycopg[binary]==3.3.9
+redis==8.2.0
+PyYAML==6.0.4
+
+# System under test (bundled demo shop)
+Flask==3.1.3

@@ -1,0 +1,5 @@
+-r requirements.txt
+
+# Linting / formatting and GitHub workflow validation
+ruff==0.17.6
+actionlint-py==1.7.12.25

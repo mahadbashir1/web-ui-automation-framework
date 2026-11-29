@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Test output (reports are produced by every run / CI artifact)
+reports/
+allure-report/
+allure-results/
+test-results/
+
+# Generated test data (rebuilt from test_data/database/*.sql)
+test_data/database/*.db
+
+# Local configuration / secrets
+.env
+*.local.yaml
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+~$*.xlsx
+
+# Local Redis snapshot (if redis-server is started from the repo folder)
+dump.rdb
