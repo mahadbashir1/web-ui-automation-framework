@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<section class="card" data-testid="product-details-page">
+  <a href="{{ url_for('products_list') }}" data-testid="back-to-products">&larr; Back to products</a>
+  <h1 data-testid="product-title">{{ product.name }}</h1>
+  <p class="category" data-testid="product-category">{{ product.category }} &middot; SKU <span data-testid="product-sku">{{ product.sku }}</span></p>
+  <p data-testid="product-description">{{ product.description }}</p>
+  <p class="price big" data-testid="product-price">{{ product.price|money }}</p>
+  <p data-testid="product-stock">{{ product.stock }} in stock</p>
+  <form method="post" action="{{ url_for('form_add_to_cart') }}" class="inline-form" data-testid="add-to-cart-form">
+    <input type="hidden" name="product_id" value="{{ product.id }}">
+    <label for="quantity">Quantity</label>
+    <input id="quantity" name="quantity" type="number" min="1" max="{{ product.stock }}" value="1" data-testid="quantity-input">
+    <button type="submit" class="btn primary" data-testid="add-to-cart-button">Add to cart</button>
+  </form>
+</section>
+{% endblock %}

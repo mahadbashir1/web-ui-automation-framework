@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<section data-testid="products-page">
+  <h1>Products</h1>
+  <form class="toolbar" method="get" action="{{ url_for('products_list') }}" role="search" data-testid="search-form">
+    <input type="search" name="q" value="{{ query }}" placeholder="Search products" aria-label="Search products" data-testid="search-input">
+    <select name="category" aria-label="Category" data-testid="category-filter">
+      <option value="">All categories</option>
+      {% for c in categories %}
+        <option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+    <select name="sort" aria-label="Sort by" data-testid="sort-select" onchange="this.form.submit()">
+      {% for value, label in sort_options.items() %}
+        <option value="{{ value }}" {% if value == sort %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn" data-testid="search-button">Search</button>
+  </form>
+
+  <p class="result-count" data-testid="result-count">{{ products|length }} product{{ '' if products|length == 1 else 's' }} found</p>
+
+  {% if products %}
+  <ul class="grid" data-testid="product-list">
+    {% for p in products %}
+    <li class="product-card" data-testid="product-card" data-product-id="{{ p.id }}">
+      <span class="category" data-testid="product-category">{{ p.category }}</span>
+      <a href="{{ url_for('product_details', product_id=p.id) }}" class="product-name" data-testid="product-name">{{ p.name }}</a>
+      <p class="description">{{ p.description }}</p>
+      <div class="card-footer">
+        <span class="price" data-testid="product-price">{{ p.price|money }}</span>
+        <button type="button" class="btn primary add-to-cart" data-product-id="{{ p.id }}" data-testid="add-to-cart-button">Add to cart</button>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty" data-testid="no-results">No products match your search.</div>
+  {% endif %}
+</section>
+{% endblock %}

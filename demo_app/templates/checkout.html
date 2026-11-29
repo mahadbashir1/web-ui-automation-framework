@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+{% macro field_error(name) -%}
+  {% if errors.get(name) %}<span class="field-error" data-testid="error-{{ name|replace('_', '-') }}">{{ errors[name] }}</span>{% endif %}
+{%- endmacro %}
+{% block content %}
+<section class="checkout" data-testid="checkout-page">
+  <h1>Checkout</h1>
+  {% if errors %}
+    <p class="alert error" role="alert" data-testid="checkout-error-summary">Please correct the {{ errors|length }} highlighted field{{ '' if errors|length == 1 else 's' }}.</p>
+  {% endif %}
+  <div class="checkout-layout">
+    <form method="post" novalidate class="form" data-testid="checkout-form">
+      <fieldset>
+        <legend>Shipping details</legend>
+        <label for="first_name">First name</label>
+        <input id="first_name" name="first_name" value="{{ form.first_name }}" data-testid="first-name-input">
+        {{ field_error('first_name') }}
+        <label for="last_name">Last name</label>
+        <input id="last_name" name="last_name" value="{{ form.last_name }}" data-testid="last-name-input">
+        {{ field_error('last_name') }}
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" value="{{ form.email }}" data-testid="email-input">
+        {{ field_error('email') }}
+        <label for="address">Address</label>
+        <input id="address" name="address" value="{{ form.address }}" data-testid="address-input">
+        {{ field_error('address') }}
+        <label for="city">City</label>
+        <input id="city" name="city" value="{{ form.city }}" data-testid="city-input">
+        {{ field_error('city') }}
+        <label for="postal_code">Postal code</label>
+        <input id="postal_code" name="postal_code" value="{{ form.postal_code }}" data-testid="postal-code-input">
+        {{ field_error('postal_code') }}
+        <label for="country">Country</label>
+        <select id="country" name="country" data-testid="country-select">
+          <option value="">Select a country</option>
+          {% for c in countries %}<option value="{{ c }}" {% if c == form.country %}selected{% endif %}>{{ c }}</option>{% endfor %}
+        </select>
+        {{ field_error('country') }}
+      </fieldset>
+      <fieldset>
+        <legend>Payment</legend>
+        <label class="radio"><input type="radio" name="payment_method" value="card" {% if form.payment_method == 'card' %}checked{% endif %} data-testid="payment-card-radio"> Credit card</label>
+        <label class="radio"><input type="radio" name="payment_method" value="cod" {% if form.payment_method == 'cod' %}checked{% endif %} data-testid="payment-cod-radio"> Cash on delivery</label>
+        {{ field_error('payment_method') }}
+        <div class="card-fields" data-testid="card-fields" {% if form.payment_method == 'cod' %}hidden{% endif %}>
+          <label for="card_number">Card number</label>
+          <input id="card_number" name="card_number" inputmode="numeric" value="{{ form.card_number }}" placeholder="1234 5678 9012 3456" data-testid="card-number-input">
+          {{ field_error('card_number') }}
+        </div>
+      </fieldset>
+      <button type="submit" class="btn primary" data-testid="place-order-button">Place order</button>
+    </form>
+    <aside class="summary card" data-testid="order-summary">
+      <h2>Order summary</h2>
+      <ul>
+        {% for line in lines %}<li data-testid="summary-item">{{ line.quantity }} &times; {{ line.product.name }} <span>{{ line.line_total|money }}</span></li>{% endfor %}
+      </ul>
+      <dl class="totals">
+        <dt>Subtotal</dt><dd data-testid="summary-subtotal">{{ totals.subtotal|money }}</dd>
+        {% if totals.discount %}<dt>Premium discount</dt><dd data-testid="summary-discount">-{{ totals.discount|money }}</dd>{% endif %}
+        <dt>Shipping</dt><dd data-testid="summary-shipping">{{ 'FREE' if totals.shipping == 0 else totals.shipping|money }}</dd>
+        <dt>Total</dt><dd class="grand" data-testid="summary-total">{{ totals.total|money }}</dd>
+      </dl>
+    </aside>
+  </div>
+</section>
+{% endblock %}
