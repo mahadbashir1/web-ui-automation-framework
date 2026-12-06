@@ -1,7 +1,7 @@
 # Runtime dependencies (pinned for reproducible CI runs; Dependabot keeps them fresh)
 
 # Browser automation + test runner
-playwright==1.65.2
+playwright==1.65.3
 pytest==9.2.0
 pytest-playwright==0.10.0
 pytest-xdist==3.8.0
