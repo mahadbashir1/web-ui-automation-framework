@@ -14,7 +14,7 @@ allure-pytest-bdd==2.16.2
 # Test-data sources
 openpyxl==3.1.5
 SQLAlchemy==2.1.9
-psycopg[binary]==3.3.9
+psycopg[binary]==3.3.10
 redis==8.2.0
 PyYAML==6.0.4
 
